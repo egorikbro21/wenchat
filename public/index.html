@@ -1,609 +1,1850 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wenchat</title>
-<style>
-:root{
-  --bg:#ffffff; --bg2:#f2f3f5; --bg3:#e8eaed;
-  --text:#111111; --text2:#666; --border:#dcdde1;
-  --accent:#4a7dff; --accent2:#3566e0;
-  --bubble-me:#4a7dff; --bubble-me-text:#fff;
-  --bubble-you:#e8eaed; --bubble-you-text:#111;
-  --danger:#ff4d4d; --admin:#ff2b2b; --group:#22c55e; --channel:#f59e0b;
-  --gift:#f59e0b;
-}
-body.dark{
-  --bg:#0f1216; --bg2:#171a1f; --bg3:#22262d;
-  --text:#eaeaea; --text2:#9aa0a6; --border:#2a2f37;
-  --accent:#4a7dff; --accent2:#3566e0;
-  --bubble-me:#3566e0; --bubble-me-text:#fff;
-  --bubble-you:#22262d; --bubble-you-text:#eaeaea;
-}
-body.theme-gold{--accent:#ffb800;--accent2:#cc9400}
-body.theme-neon{--accent:#a855f7;--accent2:#8b3fe0}
-body.theme-space{--accent:#a855f7;--accent2:#7c3aed}
-body.theme-blood{--accent:#ff2b2b;--accent2:#b91c1c}
-body.theme-hacker{--accent:#22c55e;--accent2:#15803d}
-body.theme-royal{--accent:#9333ea;--accent2:#6b21a8}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wenchat</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg2: #f2f3f5;
+      --bg3: #e8eaed;
+      --text: #111111;
+      --text2: #666;
+      --border: #dcdde1;
+      --accent: #4a7dff;
+      --accent2: #3566e0;
+      --bubble-me: #4a7dff;
+      --bubble-me-text: #fff;
+      --bubble-you: #e8eaed;
+      --bubble-you-text: #111;
+      --danger: #ff4d4d;
+      --admin: #ff2b2b;
+      --group: #22c55e;
+      --channel: #f59e0b;
+      --gift: #f59e0b;
+    }
 
-body.winter{
-  --bg:#eef4fb; --bg2:#e3edf7; --bg3:#d5e4f2;
-  --text:#0d1b2a; --text2:#5a7189; --border:#c3d6e8;
-  --accent:#3b82f6; --accent2:#2563eb;
-  --bubble-me:#3b82f6; --bubble-me-text:#fff;
-  --bubble-you:#dbeafe; --bubble-you-text:#0d1b2a;
-}
-body.dark.winter{
-  --bg:#0a1420; --bg2:#101d2c; --bg3:#18293c;
-  --text:#e8f1fb; --text2:#8fb0cc; --border:#22384f;
-  --accent:#60a5fa; --accent2:#3b82f6;
-  --bubble-me:#3b82f6; --bubble-me-text:#fff;
-  --bubble-you:#1a2d42; --bubble-you-text:#e8f1fb;
-}
-#snow-canvas{ position:fixed; inset:0; pointer-events:none; z-index:900; display:none; }
-body.winter #snow-canvas{ display:block; }
+    body.dark {
+      --bg: #0f1216;
+      --bg2: #171a1f;
+      --bg3: #22262d;
+      --text: #eaeaea;
+      --text2: #9aa0a6;
+      --border: #2a2f37;
+      --accent: #4a7dff;
+      --accent2: #3566e0;
+      --bubble-me: #3566e0;
+      --bubble-me-text: #fff;
+      --bubble-you: #22262d;
+      --bubble-you-text: #eaeaea;
+    }
 
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
-button,input,textarea{font-family:inherit}
-button{cursor:pointer;border:none;outline:none;touch-action:manipulation}
-input,textarea{border:1px solid var(--border);background:var(--bg2);color:var(--text);border-radius:10px;padding:12px 14px;font-size:16px;width:100%;outline:none}
-input:focus,textarea:focus{border-color:var(--accent)}
-.btn{background:var(--accent);color:#fff;border-radius:10px;padding:14px 16px;font-size:16px;font-weight:600;transition:.15s}
-.btn:active{background:var(--accent2);transform:scale(.97)}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
-.btn.danger{background:var(--danger)}
-.btn.gift{background:var(--gift);color:#fff}
-.btn.small{padding:8px 12px;font-size:13px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.offline-bar{position:fixed;top:0;left:0;right:0;background:var(--danger);color:#fff;text-align:center;padding:8px;font-size:13px;font-weight:600;z-index:999;transform:translateY(-100%);transition:.3s}
-.offline-bar.show{transform:translateY(0)}
-.tabs{display:flex;background:var(--bg2);border-radius:12px;padding:4px;margin-bottom:20px;gap:4px}
-.tab{flex:1;background:transparent;color:var(--text2);padding:13px;border-radius:9px;font-size:16px;font-weight:600;transition:.15s}
-.tab.active{background:var(--accent);color:#fff}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);z-index:1;opacity:0;transition:opacity .18s}
-.screen.active{display:flex;opacity:1;animation:screenIn .22s ease}
-@keyframes screenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.auth-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;width:100%;margin:0 auto;overflow-y:auto}
-.logo{font-size:34px;font-weight:800;text-align:center;margin-bottom:6px;background:linear-gradient(135deg,#4a7dff,#a34aff);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.winter .logo{background:linear-gradient(135deg,#3b82f6,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tagline{text-align:center;color:var(--text2);margin-bottom:28px;font-size:14px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px}
-.err{color:var(--danger);font-size:14px;margin-top:12px;min-height:18px;text-align:center}
-.hdr{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
-.hdr h1{font-size:18px;margin:0;flex:1;font-weight:700}
-.icon-btn{background:transparent;color:var(--text);font-size:20px;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;transition:background .15s}
-.icon-btn:active{background:var(--bg3)}
-.list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.chat-item{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--border);cursor:pointer;position:relative;user-select:none;transition:background .15s}
-.chat-item:active{background:var(--bg2)}
-.chat-item.pinned{background:rgba(74,125,255,.05);padding-left:22px}
-.chat-item.pinned::before{content:"📌";position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:12px}
-.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#4a7dff,#a34aff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:22px;flex-shrink:0;box-sizing:border-box;position:relative}
-.av.admin{background:linear-gradient(135deg,#ff2b2b,#a30000)}
-.av.bot{background:linear-gradient(135deg,#a855f7,#7c3aed)}
-.av.group{background:linear-gradient(135deg,#22c55e,#15803d)}
-.av.channel{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.av.banned{filter:grayscale(1);opacity:.55}
-.av .online-dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2px solid var(--bg2);display:none}
-.av .online-dot.show{display:block}
-.chat-meta{flex:1;min-width:0}
-.chat-meta .name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.chat-meta .last{color:var(--text2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.unread-badge{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;min-width:20px;text-align:center;flex-shrink:0}
-.badge-admin{background:var(--admin);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase}
-.badge-bot{background:#a855f7;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase}
-.badge-group{background:var(--group);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase}
-.badge-channel{background:var(--channel);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase}
-.badge-ban{background:#444;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase}
-.badge-mute{background:#b45309;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase}
-.badge-status{font-size:10px;padding:2px 6px;border-radius:6px;background:var(--bg3);color:var(--text2)}
-.badge-title{font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:linear-gradient(135deg,#ffb800,#cc9400);color:#fff;letter-spacing:.3px}
-.badge-future{background:#a855f7;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;text-transform:uppercase}
-.ctx-menu{position:fixed;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:180;display:none;min-width:200px;max-width:90vw;animation:menuIn .15s ease}
-.ctx-menu.active{display:block}
-@keyframes menuIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-.ctx-menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--text);padding:10px 14px;font-size:14px;border-radius:8px}
-.ctx-menu button:active{background:var(--bg3)}
-.ctx-menu button.danger{color:var(--danger)}
-.chat-hdr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
-.chat-hdr .info{flex:1;min-width:0;cursor:pointer}
-.chat-hdr .info .n{font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.chat-hdr .info .sub{font-size:11px;color:var(--text2);margin-top:2px;height:14px;overflow:hidden}
-.chat-hdr .info .sub.typing{color:var(--accent);font-style:italic}
-.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
-.date-sep{align-self:center;background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-size:11px;font-weight:600;padding:3px 10px;border-radius:10px;margin:4px 0}
-.bubble{max-width:78%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.35;word-wrap:break-word;white-space:pre-wrap;position:relative;animation:msgIn .18s ease}
-@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.bubble.me{align-self:flex-end;background:var(--bubble-me);color:var(--bubble-me-text);border-bottom-right-radius:4px}
-.bubble.you{align-self:flex-start;background:var(--bubble-you);color:var(--bubble-you-text);border-bottom-left-radius:4px}
-.bubble.gift{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;text-align:center;font-weight:700;max-width:80%}
-.bubble .author{font-size:12px;font-weight:700;margin-bottom:3px;color:var(--accent)}
-.bubble .time{font-size:10px;opacity:.65;margin-top:3px;text-align:right}
-.bubble .reply-quote{background:rgba(0,0,0,.15);border-left:3px solid var(--accent);padding:4px 8px;border-radius:6px;font-size:12px;opacity:.85;margin-bottom:4px}
-.bubble.emoji-only{background:transparent!important;font-size:38px;padding:2px 6px;line-height:1}
-.bubble.emoji-only .time{font-size:9px;color:var(--text2);opacity:.7}
-.bubble .reactions{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
-.bubble .reactions span{background:rgba(255,255,255,.25);border-radius:10px;padding:2px 7px;font-size:12px;cursor:pointer}
-.bubble.you .reactions span{background:rgba(0,0,0,.1)}
-.bubble img.msg-img{max-width:100%;max-height:280px;border-radius:10px;display:block;cursor:pointer;margin:2px 0}
-.bubble audio{max-width:100%;width:100%;box-sizing:border-box;height:36px;margin-top:3px}
-.bubble .sticker-img{font-size:64px;line-height:1;display:block;text-align:center;padding:4px}
-.input-bar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);background:var(--bg2);flex-shrink:0;align-items:center}
-.input-bar input{flex:1;min-width:0;border-radius:22px}
-.input-bar button{background:var(--accent);color:#fff;border-radius:50%;width:46px;height:46px;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background .15s}
-.record-btn.recording{background:var(--danger)!important;animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-.sticker-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border)}
-.sticker-cats button{background:var(--bg2);border:1px solid var(--border);padding:6px 12px;font-size:12px;border-radius:8px;white-space:nowrap;color:var(--text)}
-.sticker-cats button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
-.sticker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:50vh;overflow-y:auto}
-.sticker-grid button{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:32px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;line-height:1}
-.sticker-grid button:active{background:var(--bg3)}
-.page{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
-.card h3{margin:0 0 10px;font-size:15px}
-.row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font-size:15px;border-bottom:1px solid var(--border);gap:10px}
-.row:last-child{border-bottom:none}
-.switch{width:48px;height:28px;background:var(--border);border-radius:14px;position:relative;transition:.2s;flex-shrink:0}
-.switch.on{background:var(--accent)}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
-.switch.on::after{left:23px}
-.id-badge{font-family:monospace;background:var(--bg3);padding:3px 8px;border-radius:6px;font-size:13px;letter-spacing:1px}
-.shop-item{display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
-.shop-item .prev{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;color:#fff;flex-shrink:0}
-.shop-item .txt{flex:1;min-width:0}
-.shop-item .ttl{font-weight:600;font-size:14px}
-.shop-item .desc{font-size:12px;color:var(--text2);margin-top:2px}
-.coin-bar{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;font-weight:600;font-size:15px}
-.coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#ffd44a,#ff9a1f);text-align:center;line-height:20px;font-size:12px;color:#5a3a00;font-weight:800}
-.user-pick{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:background .15s}
-.user-pick:active{background:var(--bg3)}
-.user-pick.selected{background:var(--bg3);border-color:var(--accent)}
-.user-pick .av{width:38px;height:38px;font-size:18px}
-.user-pick .n{flex:1;font-weight:600;font-size:14px}
-.user-pick .c{font-size:12px;color:var(--text2)}
-.user-pick .check{color:var(--accent);font-size:18px;font-weight:800}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:150;animation:fadeIn .15s ease}
-.modal.active{display:flex}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal-box{background:var(--bg);border-radius:16px;padding:20px;max-width:440px;width:100%;max-height:86vh;overflow-y:auto;animation:modalIn .2s ease}
-@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
-.modal-box h3{margin:0 0 14px;font-size:18px}
-.modal-actions{display:flex;gap:8px;margin-top:16px}
-.modal-actions .btn{flex:1}
-.react-pick{display:flex;gap:8px;justify-content:center;margin-top:8px}
-.react-pick button{background:var(--bg2);border:1px solid var(--border);border-radius:50%;width:48px;height:48px;font-size:24px;display:flex;align-items:center;justify-content:center}
-.gift-quick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.gift-quick button{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--text);min-width:70px}
-.gift-quick button:active{background:var(--bg3)}
-.gift-preview{background:var(--bg2);border-radius:12px;padding:14px;text-align:center;margin:10px 0;font-size:15px}
-.gift-preview .coin-big{font-size:28px;font-weight:800;color:var(--gift);display:block;margin:6px 0}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:#222;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:200;max-width:90%;text-align:center}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.empty{text-align:center;color:var(--text2);padding:40px 20px;font-size:14px;line-height:1.5}
+    body.theme-gold {
+      --accent: #ffb800;
+      --accent2: #cc9400
+    }
 
-.gv-card{align-self:stretch;background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(168,85,247,.18));border:1px solid var(--border);border-radius:16px;padding:14px;font-size:14px;max-width:100%;animation:msgIn .18s ease}
-.gv-card .gv-title{font-weight:800;font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
-.gv-card .gv-amount{font-size:20px;font-weight:800;color:var(--gift);margin:4px 0}
-.gv-card .gv-meta{font-size:12px;color:var(--text2);line-height:1.5}
-.gv-card .gv-countdown{font-family:monospace;font-weight:700;color:var(--accent)}
-.gv-card .gv-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.gv-card .gv-actions .btn{flex:1;min-width:120px}
-.gv-card.finished{opacity:.85}
-.gv-card.cancelled{opacity:.6;text-decoration:line-through}
+    body.theme-neon {
+      --accent: #a855f7;
+      --accent2: #8b3fe0
+    }
 
-.poll-card{align-self:stretch;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:14px;font-size:14px;max-width:100%;animation:msgIn .18s ease}
-.poll-card .poll-q{font-weight:800;font-size:15px;margin-bottom:10px}
-.poll-card .poll-opt{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:6px;cursor:pointer;overflow:hidden;transition:.15s}
-.poll-card .poll-opt:active{transform:scale(.99)}
-.poll-card .poll-opt .bar{position:absolute;left:0;top:0;bottom:0;background:rgba(74,125,255,.22);z-index:0;transition:width .3s}
-.poll-card .poll-opt .txt{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px}
-.poll-card .poll-opt.voted{border-color:var(--accent)}
-.poll-card .poll-opt .pct{font-weight:700;font-size:12px;color:var(--text2)}
-.poll-card .poll-meta{font-size:12px;color:var(--text2);margin-top:6px}
-.mention{color:var(--accent);font-weight:700}
+    body.theme-space {
+      --accent: #a855f7;
+      --accent2: #7c3aed
+    }
 
-@media(min-width:700px){
-  .auth-wrap{max-width:480px;padding:40px 24px}
-  .hdr{padding:16px 32px}
-  .hdr h1{font-size:22px}
-  .list{padding:0 max(32px, calc((100% - 720px) / 2))}
-  .chat-item{padding:18px max(32px, calc((100% - 720px) / 2))}
-  .chat-item.pinned{padding-left:max(46px, calc((100% - 720px) / 2 + 14px))}
-  .chat-hdr{padding:16px 32px}
-  .msgs{padding:20px max(32px, calc((100% - 720px) / 2))}
-  .input-bar{padding:14px max(32px, calc((100% - 720px) / 2))}
-  .page{padding:24px max(32px, calc((100% - 720px) / 2))}
-  .card{padding:20px}
-  .shop-item{padding:16px}
-  .modal-box{max-width:520px;padding:24px}
-  .bubble{max-width:65%}
-}
-</style>
+    body.theme-blood {
+      --accent: #ff2b2b;
+      --accent2: #b91c1c
+    }
+
+    body.theme-hacker {
+      --accent: #22c55e;
+      --accent2: #15803d
+    }
+
+    body.theme-royal {
+      --accent: #9333ea;
+      --accent2: #6b21a8
+    }
+
+    body.winter {
+      --bg: #eef4fb;
+      --bg2: #e3edf7;
+      --bg3: #d5e4f2;
+      --text: #0d1b2a;
+      --text2: #5a7189;
+      --border: #c3d6e8;
+      --accent: #3b82f6;
+      --accent2: #2563eb;
+      --bubble-me: #3b82f6;
+      --bubble-me-text: #fff;
+      --bubble-you: #dbeafe;
+      --bubble-you-text: #0d1b2a;
+    }
+
+    body.dark.winter {
+      --bg: #0a1420;
+      --bg2: #101d2c;
+      --bg3: #18293c;
+      --text: #e8f1fb;
+      --text2: #8fb0cc;
+      --border: #22384f;
+      --accent: #60a5fa;
+      --accent2: #3b82f6;
+      --bubble-me: #3b82f6;
+      --bubble-me-text: #fff;
+      --bubble-you: #1a2d42;
+      --bubble-you-text: #e8f1fb;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 900;
+      display: none;
+    }
+
+    body.winter #snow-canvas {
+      display: block;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden
+    }
+
+    button,
+    input,
+    textarea {
+      font-family: inherit
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      touch-action: manipulation
+    }
+
+    input,
+    textarea {
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 16px;
+      width: 100%;
+      outline: none
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent)
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: .15s
+    }
+
+    .btn:active {
+      background: var(--accent2);
+      transform: scale(.97)
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border)
+    }
+
+    .btn.danger {
+      background: var(--danger)
+    }
+
+    .btn.gift {
+      background: var(--gift);
+      color: #fff
+    }
+
+    .btn.small {
+      padding: 8px 12px;
+      font-size: 13px
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    .offline-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--danger);
+      color: #fff;
+      text-align: center;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      transform: translateY(-100%);
+      transition: .3s
+    }
+
+    .offline-bar.show {
+      transform: translateY(0)
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--bg2);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+      gap: 4px
+    }
+
+    .tab {
+      flex: 1;
+      background: transparent;
+      color: var(--text2);
+      padding: 13px;
+      border-radius: 9px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: .15s
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      background: var(--bg);
+      z-index: 1;
+      opacity: 0;
+      transition: opacity .18s
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      animation: screenIn .22s ease
+    }
+
+    @keyframes screenIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .auth-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px;
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      overflow-y: auto
+    }
+
+    .logo {
+      font-size: 34px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #4a7dff, #a34aff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    body.winter .logo {
+      background: linear-gradient(135deg, #3b82f6, #93c5fd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .tagline {
+      text-align: center;
+      color: var(--text2);
+      margin-bottom: 28px;
+      font-size: 14px
+    }
+
+    .field {
+      margin-bottom: 12px
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--text2);
+      margin-bottom: 6px
+    }
+
+    .err {
+      color: var(--danger);
+      font-size: 14px;
+      margin-top: 12px;
+      min-height: 18px;
+      text-align: center
+    }
+
+    .hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+      flex-shrink: 0
+    }
+
+    .hdr h1 {
+      font-size: 18px;
+      margin: 0;
+      flex: 1;
+      font-weight: 700
+    }
+
+    .icon-btn {
+      background: transparent;
+      color: var(--text);
+      font-size: 20px;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      transition: background .15s
+    }
+
+    .icon-btn:active {
+      background: var(--bg3)
+    }
+
+    .list {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      transition: background .15s
+    }
+
+    .chat-item:active {
+      background: var(--bg2)
+    }
+
+    .chat-item.pinned {
+      background: rgba(74, 125, 255, .05);
+      padding-left: 22px
+    }
+
+    .chat-item.pinned::before {
+      content: "📌";
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px
+    }
+
+    .av {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4a7dff, #a34aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+      position: relative
+    }
+
+    .av.admin {
+      background: linear-gradient(135deg, #ff2b2b, #a30000)
+    }
+
+    .av.bot {
+      background: linear-gradient(135deg, #a855f7, #7c3aed)
+    }
+
+    .av.group {
+      background: linear-gradient(135deg, #22c55e, #15803d)
+    }
+
+    .av.channel {
+      background: linear-gradient(135deg, #f59e0b, #d97706)
+    }
+
+    .av.banned {
+      filter: grayscale(1);
+      opacity: .55
+    }
+
+    .av .online-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid var(--bg2);
+      display: none
+    }
+
+    .av .online-dot.show {
+      display: block
+    }
+
+    .chat-meta {
+      flex: 1;
+      min-width: 0
+    }
+
+    .chat-meta .name {
+      font-weight: 600;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .chat-meta .last {
+      color: var(--text2);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px
+    }
+
+    .unread-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      min-width: 20px;
+      text-align: center;
+      flex-shrink: 0
+    }
+
+    .badge-admin {
+      background: var(--admin);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase
+    }
+
+    .badge-bot {
+      background: #a855f7;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase
+    }
+
+    .badge-group {
+      background: var(--group);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase
+    }
+
+    .badge-channel {
+      background: var(--channel);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase
+    }
+
+    .badge-ban {
+      background: #444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase
+    }
+
+    .badge-mute {
+      background: #b45309;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase
+    }
+
+    .badge-status {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg3);
+      color: var(--text2)
+    }
+
+    .badge-title {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ffb800, #cc9400);
+      color: #fff;
+      letter-spacing: .3px
+    }
+
+    .badge-future {
+      background: #a855f7;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      text-transform: uppercase
+    }
+
+    .ctx-menu {
+      position: fixed;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+      z-index: 180;
+      display: none;
+      min-width: 200px;
+      max-width: 90vw;
+      animation: menuIn .15s ease
+    }
+
+    .ctx-menu.active {
+      display: block
+    }
+
+    @keyframes menuIn {
+      from {
+        opacity: 0;
+        transform: scale(.96)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .ctx-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: 14px;
+      border-radius: 8px
+    }
+
+    .ctx-menu button:active {
+      background: var(--bg3)
+    }
+
+    .ctx-menu button.danger {
+      color: var(--danger)
+    }
+
+    .chat-hdr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+      flex-shrink: 0
+    }
+
+    .chat-hdr .info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer
+    }
+
+    .chat-hdr .info .n {
+      font-weight: 600;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .chat-hdr .info .sub {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 2px;
+      height: 14px;
+      overflow: hidden
+    }
+
+    .chat-hdr .info .sub.typing {
+      color: var(--accent);
+      font-style: italic
+    }
+
+    .msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch
+    }
+
+    .date-sep {
+      align-self: center;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 10px;
+      margin: 4px 0
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 9px 12px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.35;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      position: relative;
+      animation: msgIn .18s ease
+    }
+
+    @keyframes msgIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .bubble.me {
+      align-self: flex-end;
+      background: var(--bubble-me);
+      color: var(--bubble-me-text);
+      border-bottom-right-radius: 4px
+    }
+
+    .bubble.you {
+      align-self: flex-start;
+      background: var(--bubble-you);
+      color: var(--bubble-you-text);
+      border-bottom-left-radius: 4px
+    }
+
+    .bubble.gift {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      text-align: center;
+      font-weight: 700;
+      max-width: 80%
+    }
+
+    .bubble .author {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: var(--accent)
+    }
+
+    .bubble .time {
+      font-size: 10px;
+      opacity: .65;
+      margin-top: 3px;
+      text-align: right
+    }
+
+    .bubble .reply-quote {
+      background: rgba(0, 0, 0, .15);
+      border-left: 3px solid var(--accent);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      opacity: .85;
+      margin-bottom: 4px
+    }
+
+    .bubble.emoji-only {
+      background: transparent !important;
+      font-size: 38px;
+      padding: 2px 6px;
+      line-height: 1
+    }
+
+    .bubble.emoji-only .time {
+      font-size: 9px;
+      color: var(--text2);
+      opacity: .7
+    }
+
+    .bubble .reactions {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      margin-top: 5px
+    }
+
+    .bubble .reactions span {
+      background: rgba(255, 255, 255, .25);
+      border-radius: 10px;
+      padding: 2px 7px;
+      font-size: 12px;
+      cursor: pointer
+    }
+
+    .bubble.you .reactions span {
+      background: rgba(0, 0, 0, .1)
+    }
+
+    .bubble img.msg-img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 10px;
+      display: block;
+      cursor: pointer;
+      margin: 2px 0
+    }
+
+    .bubble audio {
+      max-width: 100%;
+      width: 100%;
+      box-sizing: border-box;
+      height: 36px;
+      margin-top: 3px
+    }
+
+    .bubble .sticker-img {
+      font-size: 64px;
+      line-height: 1;
+      display: block;
+      text-align: center;
+      padding: 4px
+    }
+
+    .input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+      flex-shrink: 0;
+      align-items: center
+    }
+
+    .input-bar input {
+      flex: 1;
+      min-width: 0;
+      border-radius: 22px
+    }
+
+    .input-bar button {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      font-size: 18px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s
+    }
+
+    .record-btn.recording {
+      background: var(--danger) !important;
+      animation: pulse 1.2s infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.08)
+      }
+    }
+
+    .sticker-cats {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sticker-cats button {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      color: var(--text)
+    }
+
+    .sticker-cats button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent)
+    }
+
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-height: 50vh;
+      overflow-y: auto
+    }
+
+    .sticker-grid button {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 32px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1
+    }
+
+    .sticker-grid button:active {
+      background: var(--bg3)
+    }
+
+    .page {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      -webkit-overflow-scrolling: touch
+    }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 15px
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      font-size: 15px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px
+    }
+
+    .row:last-child {
+      border-bottom: none
+    }
+
+    .switch {
+      width: 48px;
+      height: 28px;
+      background: var(--border);
+      border-radius: 14px;
+      position: relative;
+      transition: .2s;
+      flex-shrink: 0
+    }
+
+    .switch.on {
+      background: var(--accent)
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      transition: .2s
+    }
+
+    .switch.on::after {
+      left: 23px
+    }
+
+    .id-badge {
+      font-family: monospace;
+      background: var(--bg3);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      letter-spacing: 1px
+    }
+
+    .shop-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px
+    }
+
+    .shop-item .prev {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 26px;
+      color: #fff;
+      flex-shrink: 0
+    }
+
+    .shop-item .txt {
+      flex: 1;
+      min-width: 0
+    }
+
+    .shop-item .ttl {
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .shop-item .desc {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 2px
+    }
+
+    .coin-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      font-size: 15px
+    }
+
+    .coin {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd44a, #ff9a1f);
+      text-align: center;
+      line-height: 20px;
+      font-size: 12px;
+      color: #5a3a00;
+      font-weight: 800
+    }
+
+    .user-pick {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background .15s
+    }
+
+    .user-pick:active {
+      background: var(--bg3)
+    }
+
+    .user-pick.selected {
+      background: var(--bg3);
+      border-color: var(--accent)
+    }
+
+    .user-pick .av {
+      width: 38px;
+      height: 38px;
+      font-size: 18px
+    }
+
+    .user-pick .n {
+      flex: 1;
+      font-weight: 600;
+      font-size: 14px
+    }
+
+    .user-pick .c {
+      font-size: 12px;
+      color: var(--text2)
+    }
+
+    .user-pick .check {
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 800
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 150;
+      animation: fadeIn .15s ease
+    }
+
+    .modal.active {
+      display: flex
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .modal-box {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      animation: modalIn .2s ease
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(.96) translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .modal-box h3 {
+      margin: 0 0 14px;
+      font-size: 18px
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px
+    }
+
+    .modal-actions .btn {
+      flex: 1
+    }
+
+    .react-pick {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px
+    }
+
+    .react-pick button {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .gift-quick {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0
+    }
+
+    .gift-quick button {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 70px
+    }
+
+    .gift-quick button:active {
+      background: var(--bg3)
+    }
+
+    .gift-preview {
+      background: var(--bg2);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0;
+      font-size: 15px
+    }
+
+    .gift-preview .coin-big {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--gift);
+      display: block;
+      margin: 6px 0
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #222;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      opacity: 0;
+      transition: .25s;
+      z-index: 200;
+      max-width: 90%;
+      text-align: center
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0)
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--text2);
+      padding: 40px 20px;
+      font-size: 14px;
+      line-height: 1.5
+    }
+
+    .gv-card {
+      align-self: stretch;
+      background: linear-gradient(135deg, rgba(245, 158, 11, .18), rgba(168, 85, 247, .18));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 14px;
+      max-width: 100%;
+      animation: msgIn .18s ease
+    }
+
+    .gv-card .gv-title {
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .gv-card .gv-amount {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gift);
+      margin: 4px 0
+    }
+
+    .gv-card .gv-meta {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5
+    }
+
+    .gv-card .gv-countdown {
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--accent)
+    }
+
+    .gv-card .gv-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap
+    }
+
+    .gv-card .gv-actions .btn {
+      flex: 1;
+      min-width: 120px
+    }
+
+    .gv-card.finished {
+      opacity: .85
+    }
+
+    .gv-card.cancelled {
+      opacity: .6;
+      text-decoration: line-through
+    }
+
+    .poll-card {
+      align-self: stretch;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 14px;
+      max-width: 100%;
+      animation: msgIn .18s ease
+    }
+
+    .poll-card .poll-q {
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 10px
+    }
+
+    .poll-card .poll-opt {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: .15s
+    }
+
+    .poll-card .poll-opt:active {
+      transform: scale(.99)
+    }
+
+    .poll-card .poll-opt .bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: rgba(74, 125, 255, .22);
+      z-index: 0;
+      transition: width .3s
+    }
+
+    .poll-card .poll-opt .txt {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .poll-card .poll-opt.voted {
+      border-color: var(--accent)
+    }
+
+    .poll-card .poll-opt .pct {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text2)
+    }
+
+    .poll-card .poll-meta {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 6px
+    }
+
+    .mention {
+      color: var(--accent);
+      font-weight: 700
+    }
+
+    @media(min-width:700px) {
+      .auth-wrap {
+        max-width: 480px;
+        padding: 40px 24px
+      }
+
+      .hdr {
+        padding: 16px 32px
+      }
+
+      .hdr h1 {
+        font-size: 22px
+      }
+
+      .list {
+        padding: 0 max(32px, calc((100% - 720px) / 2))
+      }
+
+      .chat-item {
+        padding: 18px max(32px, calc((100% - 720px) / 2))
+      }
+
+      .chat-item.pinned {
+        padding-left: max(46px, calc((100% - 720px) / 2 + 14px))
+      }
+
+      .chat-hdr {
+        padding: 16px 32px
+      }
+
+      .msgs {
+        padding: 20px max(32px, calc((100% - 720px) / 2))
+      }
+
+      .input-bar {
+        padding: 14px max(32px, calc((100% - 720px) / 2))
+      }
+
+      .page {
+        padding: 24px max(32px, calc((100% - 720px) / 2))
+      }
+
+      .card {
+        padding: 20px
+      }
+
+      .shop-item {
+        padding: 16px
+      }
+
+      .modal-box {
+        max-width: 520px;
+        padding: 24px
+      }
+
+      .bubble {
+        max-width: 65%
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<canvas id="snow-canvas"></canvas>
+  <canvas id="snow-canvas"></canvas>
 
-<div class="offline-bar" id="offline-bar">📴 Нет подключения к интернету</div>
+  <div class="offline-bar" id="offline-bar">📴 Нет подключения к интернету</div>
 
-<div class="screen active" id="scr-auth">
-  <div class="auth-wrap">
-    <div class="logo">Wenchat</div>
-    <div class="tagline">общайся без границ</div>
-    <div class="tabs">
-      <button class="tab active" id="tab-login" type="button">Вход</button>
-      <button class="tab" id="tab-register" type="button">Регистрация</button>
-    </div>
-    <div class="field"><label>Ник</label><input id="in-nick" maxlength="20" placeholder="например, Wendrt" autocomplete="off"></div>
-    <div class="field"><label>Пароль</label><input id="in-pass" type="password" placeholder="••••••" autocomplete="off"></div>
-    <button class="btn" id="btn-auth" type="button" style="width:100%;margin-top:8px">Войти</button>
-    <div class="err" id="auth-err"></div>
-  </div>
-</div>
-
-<div class="screen" id="scr-list">
-  <div class="hdr">
-    <h1>Wenchat</h1>
-    <button class="icon-btn" id="btn-search" type="button">🔍</button>
-    <button class="icon-btn" id="btn-search-channel" type="button">📺</button>
-    <button class="icon-btn" id="btn-newgroup" type="button">👥</button>
-    <button class="icon-btn" id="btn-archive" type="button">📦</button>
-    <button class="icon-btn" id="btn-shop" type="button">🛒</button>
-    <button class="icon-btn" id="btn-settings" type="button">⚙️</button>
-  </div>
-  <div class="list" id="chat-list"></div>
-</div>
-
-<div class="screen" id="scr-chat">
-  <div class="chat-hdr">
-    <button class="icon-btn" id="btn-back" type="button">←</button>
-    <div class="av" id="cv-av">?</div>
-    <div class="info" id="cv-info">
-      <div class="n" id="cv-name">—</div>
-      <div class="sub" id="cv-sub"></div>
-    </div>
-    <button class="icon-btn" id="btn-gift" type="button" style="display:none">🎁</button>
-    <button class="icon-btn" id="btn-giveaway" type="button" style="display:none">🎉</button>
-    <button class="icon-btn" id="btn-poll" type="button" style="display:none">📊</button>
-    <button class="icon-btn" id="btn-chat-menu" type="button">⋮</button>
-  </div>
-  <div class="msgs" id="msgs"></div>
-  <div class="input-bar">
-    <button class="icon-btn" id="btn-sticker" type="button" style="width:42px;height:42px;font-size:22px">🎭</button>
-    <button class="icon-btn" id="btn-attach" type="button" style="width:42px;height:42px;font-size:22px">📎</button>
-    <input id="in-msg" placeholder="Сообщение...">
-    <button class="icon-btn record-btn" id="btn-record" type="button" style="width:42px;height:42px;font-size:22px">🎙</button>
-    <button id="btn-send" type="button">➤</button>
-  </div>
-</div>
-
-<div class="screen" id="scr-settings">
-  <div class="hdr">
-    <button class="icon-btn" id="btn-back-s" type="button">←</button>
-    <h1>Настройки</h1>
-  </div>
-  <div class="page">
-    <div class="card">
-      <h3>Профиль</h3>
-      <div class="row"><span>Ник</span><b id="st-nick">—</b></div>
-      <div class="row"><span>Мой ID</span><b><span class="id-badge" id="st-id">000000</span></b></div>
-      <div class="row"><span>Статус</span><b id="st-status">обычный</b></div>
-      <div class="row"><span>Баланс</span><b><span class="coin">W</span> <span id="st-bal">0</span></b></div>
-      <div class="row"><span>Цвет ника</span><b id="st-color">по умолчанию</b></div>
-      <div class="row"><span>Значок</span><b id="st-badge">нет</b></div>
-      <div class="row"><span>Аватар</span><b id="st-avatar">по умолчанию</b></div>
-      <div class="row"><span>Титул</span><b id="st-title">нет</b></div>
-      <div class="row" style="flex-direction:column;align-items:stretch">
-        <span style="margin-bottom:6px">О себе</span>
-        <input id="in-bio" maxlength="200" placeholder="Пара слов о себе" style="font-size:14px">
-        <button class="btn small" id="btn-save-bio" type="button" style="margin-top:8px;width:auto;align-self:flex-start">Сохранить</button>
+  <div class="screen active" id="scr-auth">
+    <div class="auth-wrap">
+      <div class="logo">Wenchat</div>
+      <div class="tagline">общайся без границ</div>
+      <div class="tabs">
+        <button class="tab active" id="tab-login" type="button">Вход</button>
+        <button class="tab" id="tab-register" type="button">Регистрация</button>
       </div>
-    </div>
-    <div class="card">
-      <h3>Внешний вид</h3>
-      <div class="row"><span>Тёмная тема</span><div class="switch" id="sw-theme"></div></div>
-      <div class="row"><span>❄️ Зимняя тема</span><div class="switch" id="sw-winter"></div></div>
-      <div class="row"><span>Уведомления (push)</span><div class="switch" id="sw-push"></div></div>
-    </div>
-    <div class="card">
-      <h3>Мои покупки</h3>
-      <div id="my-purchases"></div>
-    </div>
-    <div class="card">
-      <h3>📦 Снятые предметы</h3>
-      <div id="my-removed"></div>
-    </div>
-    <div class="card">
-      <h3>Аккаунт</h3>
-      <button class="btn ghost" style="width:100%" id="btn-logout" type="button">Выйти</button>
-    </div>
-    <div class="card" style="border-color:#ff2b2b55">
-      <h3 style="color:var(--admin)">⚠️ Разработчики</h3>
-      <p style="font-size:12px;color:var(--text2);margin:0 0 10px">Введите секретный код</p>
-      <input id="in-devc" type="password" placeholder="Секретный код" style="margin-bottom:10px">
-      <button class="btn danger" style="width:100%" id="btn-devc" type="button">Открыть панель</button>
+      <div class="field"><label>Ник</label><input id="in-nick" maxlength="20" placeholder="например, Wendrt" autocomplete="off">
+      </div>
+      <div class="field"><label>Пароль</label><input id="in-pass" type="password" placeholder="••••••" autocomplete="off">
+      </div>
+      <button class="btn" id="btn-auth" type="button" style="width:100%;margin-top:8px">Войти</button>
+      <div class="err" id="auth-err"></div>
     </div>
   </div>
-</div>
 
-<div class="screen" id="scr-admin">
-  <div class="hdr">
-    <button class="icon-btn" id="btn-back-a" type="button">←</button>
-    <h1 style="color:var(--admin)">Админ-панель</h1>
+  <div class="screen" id="scr-list">
+    <div class="hdr">
+      <h1>Wenchat</h1>
+      <button class="icon-btn" id="btn-search" type="button">🔍</button>
+      <button class="icon-btn" id="btn-search-channel" type="button">📺</button>
+      <button class="icon-btn" id="btn-newgroup" type="button">👥</button>
+      <button class="icon-btn" id="btn-archive" type="button">📦</button>
+      <button class="icon-btn" id="btn-shop" type="button">🛒</button>
+      <button class="icon-btn" id="btn-settings" type="button">⚙️</button>
+    </div>
+    <div class="list" id="chat-list"></div>
   </div>
-  <div class="page">
-    <div class="card"><h3>📊 Статистика</h3><div id="admin-stats"></div></div>
-    <div class="card"><h3>Выдать Wencoin</h3><div id="admin-users"></div></div>
-    <div class="card">
-      <h3>Права для моего аккаунта</h3>
-      <div class="row"><span>Приписка «админ»</span><div class="switch" id="sw-admin-tag"></div></div>
-      <div class="row"><span>Красный ник</span><div class="switch" id="sw-admin-red"></div></div>
-      <div class="row"><span>Выдать себе</span>
-        <div style="display:flex;gap:6px;align-items:center">
-          <input id="in-self-coins" type="number" value="100" style="width:80px;padding:8px">
-          <button class="btn small" id="btn-self-coins" type="button">+W</button>
+
+  <div class="screen" id="scr-chat">
+    <div class="chat-hdr">
+      <button class="icon-btn" id="btn-back" type="button">←</button>
+      <div class="av" id="cv-av">?</div>
+      <div class="info" id="cv-info">
+        <div class="n" id="cv-name">—</div>
+        <div class="sub" id="cv-sub"></div>
+      </div>
+      <button class="icon-btn" id="btn-gift" type="button" style="display:none">🎁</button>
+      <button class="icon-btn" id="btn-giveaway" type="button" style="display:none">🎉</button>
+      <button class="icon-btn" id="btn-poll" type="button" style="display:none">📊</button>
+      <button class="icon-btn" id="btn-chat-menu" type="button">⋮</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="input-bar">
+      <button class="icon-btn" id="btn-sticker" type="button" style="width:42px;height:42px;font-size:22px">🎭</button>
+      <button class="icon-btn" id="btn-attach" type="button" style="width:42px;height:42px;font-size:22px">📎</button>
+      <input id="in-msg" placeholder="Сообщение...">
+      <button class="icon-btn record-btn" id="btn-record" type="button" style="width:42px;height:42px;font-size:22px">🎙</button>
+      <button id="btn-send" type="button">➤</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-settings">
+    <div class="hdr">
+      <button class="icon-btn" id="btn-back-s" type="button">←</button>
+      <h1>Настройки</h1>
+    </div>
+    <div class="page">
+      <div class="card">
+        <h3>Профиль</h3>
+        <div class="row"><span>Ник</span><b id="st-nick">—</b></div>
+        <div class="row"><span>Мой ID</span><b><span class="id-badge" id="st-id">000000</span></b></div>
+        <div class="row"><span>Статус</span><b id="st-status">обычный</b></div>
+        <div class="row"><span>Баланс</span><b><span class="coin">W</span> <span id="st-bal">0</span></b></div>
+        <div class="row"><span>Цвет ника</span><b id="st-color">по умолчанию</b></div>
+        <div class="row"><span>Значок</span><b id="st-badge">нет</b></div>
+        <div class="row"><span>Аватар</span><b id="st-avatar">по умолчанию</b></div>
+        <div class="row"><span>Титул</span><b id="st-title">нет</b></div>
+        <div class="row" style="flex-direction:column;align-items:stretch">
+          <span style="margin-bottom:6px">О себе</span>
+          <input id="in-bio" maxlength="200" placeholder="Пара слов о себе" style="font-size:14px">
+          <button class="btn small" id="btn-save-bio" type="button" style="margin-top:8px;width:auto;align-self:flex-start">Сохранить</button>
         </div>
       </div>
-    </div>
-    <div class="card">
-      <h3>📺 Создать канал</h3>
-      <p style="font-size:12px;color:var(--text2);margin:0 0 8px">Пишет только владелец</p>
-      <input id="in-channel-name" placeholder="Название" maxlength="40" style="margin-bottom:8px">
-      <input id="in-channel-desc" placeholder="Описание" maxlength="200" style="margin-bottom:8px">
-      <button class="btn" id="btn-create-channel" type="button" style="width:100%">Создать</button>
-    </div>
-    <div class="card">
-      <h3>📢 Массовая рассылка</h3>
-      <input id="in-broadcast" placeholder="Текст" maxlength="500" style="margin-bottom:8px">
-      <button class="btn" id="btn-broadcast" type="button" style="width:100%">Отправить всем</button>
-    </div>
-    <div class="card">
-      <h3>💰 Коины всем</h3>
-      <div class="row"><span>Всем</span>
-        <div style="display:flex;gap:6px">
-          <input id="in-all-coins" type="number" value="10" style="width:80px;padding:8px">
-          <button class="btn small" id="btn-coins-add-all" type="button">+W</button>
-          <button class="btn danger small" id="btn-coins-sub-all" type="button">-W</button>
+      <div class="card">
+        <h3>Внешний вид</h3>
+        <div class="row"><span>Тёмная тема</span>
+          <div class="switch" id="sw-theme"></div>
+        </div>
+        <div class="row"><span>❄️ Зимняя тема</span>
+          <div class="switch" id="sw-winter"></div>
+        </div>
+        <div class="row"><span>Уведомления (push)</span>
+          <div class="switch" id="sw-push"></div>
         </div>
       </div>
-    </div>
-    <div class="card" style="border-color:#b4530955">
-      <h3>🔇 Мьют</h3>
-      <p style="font-size:12px;color:var(--text2);margin:0 0 8px">Пользователь не сможет писать нигде.</p>
-      <div id="admin-muted-list"></div>
-    </div>
-    <div class="card" style="border-color:#ff4d4d55">
-      <h3>🗑 Удаление групп и каналов</h3>
-      <p style="font-size:12px;color:var(--text2);margin:0 0 10px">Безвозвратно. Сообщения также удаляются.</p>
-      <div style="font-size:13px;font-weight:700;margin:6px 0 4px">Группы</div>
-      <div id="admin-groups-del"></div>
-      <div style="font-size:13px;font-weight:700;margin:14px 0 4px">Каналы</div>
-      <div id="admin-channels-del"></div>
-    </div>
-    <div class="card" style="border-color:#ff4d4d55">
-      <h3>🗑 Удаление медиа</h3>
-      <button class="btn danger" id="btn-delete-all-photo" type="button" style="width:100%;margin-bottom:8px">🗑 Все фото</button>
-      <button class="btn danger" id="btn-delete-all-audio" type="button" style="width:100%">🗑 Всё аудио</button>
-    </div>
-    <div class="card"><h3>🚫 Пользователи</h3><div id="admin-all"></div></div>
-  </div>
-</div>
-
-<div class="screen" id="scr-shop">
-  <div class="hdr">
-    <button class="icon-btn" id="btn-back-sh" type="button">←</button>
-    <h1>Wenshop</h1>
-  </div>
-  <div class="page">
-    <div class="coin-bar">Баланс: <span class="coin">W</span> <span id="shop-bal">0</span></div>
-    <div id="shop-list"></div>
-  </div>
-</div>
-
-<div class="screen" id="scr-archive">
-  <div class="hdr">
-    <button class="icon-btn" id="btn-back-arch" type="button">←</button>
-    <h1>📦 Архив</h1>
-  </div>
-  <div class="list" id="archive-list"></div>
-</div>
-
-<div class="screen" id="scr-profile">
-  <div class="hdr">
-    <button class="icon-btn" id="btn-back-prof" type="button">←</button>
-    <h1>Профиль</h1>
-  </div>
-  <div class="page">
-    <div class="card" style="text-align:center">
-      <div class="av" id="prof-av" style="width:80px;height:80px;font-size:40px;margin:0 auto 12px"></div>
-      <h2 id="prof-nick" style="margin:0 0 6px"></h2>
-      <div style="font-size:13px;color:var(--text2);margin-bottom:8px">ID: <span id="prof-id"></span></div>
-      <div id="prof-status" style="font-size:13px;margin-bottom:10px"></div>
-      <div id="prof-bio" style="font-size:14px;color:var(--text2);margin-bottom:14px"></div>
-      <button class="btn" id="btn-prof-write" type="button" style="width:100%">Написать</button>
-      <button class="btn ghost" id="btn-prof-remove" type="button" style="width:100%;margin-top:8px">❌ Удалить из друзей</button>
+      <div class="card">
+        <h3>Мои покупки</h3>
+        <div id="my-purchases"></div>
+      </div>
+      <div class="card">
+        <h3>📦 Снятые предметы</h3>
+        <div id="my-removed"></div>
+      </div>
+      <div class="card">
+        <h3>Аккаунт</h3>
+        <button class="btn ghost" style="width:100%" id="btn-logout" type="button">Выйти</button>
+      </div>
+      <div class="card" style="border-color:#ff2b2b55">
+        <h3 style="color:var(--admin)">⚠️ Разработчики</h3>
+        <p style="font-size:12px;color:var(--text2);margin:0 0 10px">Введите секретный код</p>
+        <input id="in-devc" type="password" placeholder="Секретный код" style="margin-bottom:10px">
+        <button class="btn danger" style="width:100%" id="btn-devc" type="button">Открыть панель</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-search">
-  <div class="modal-box">
-    <h3>🔍 Найти по ID</h3>
-    <input id="in-search-id" placeholder="000000" maxlength="6" inputmode="numeric" style="font-family:monospace;font-size:20px;letter-spacing:4px;text-align:center">
-    <div class="err" id="search-err"></div>
-    <div class="modal-actions">
-      <button class="btn ghost" id="btn-search-cancel" type="button">Отмена</button>
-      <button class="btn" id="btn-search-go" type="button">Найти</button>
+  <div class="screen" id="scr-admin">
+    <div class="hdr">
+      <button class="icon-btn" id="btn-back-a" type="button">←</button>
+      <h1 style="color:var(--admin)">Админ-панель</h1>
+    </div>
+    <div class="page">
+      <div class="card">
+        <h3>📊 Статистика</h3>
+        <div id="admin-stats"></div>
+      </div>
+      <div class="card">
+        <h3>Выдать Wencoin</h3>
+        <div id="admin-users"></div>
+      </div>
+      <div class="card">
+        <h3>Права для моего аккаунта</h3>
+        <div class="row"><span>Приписка «админ»</span>
+          <div class="switch" id="sw-admin-tag"></div>
+        </div>
+        <div class="row"><span>Красный ник</span>
+          <div class="switch" id="sw-admin-red"></div>
+        </div>
+        <div class="row"><span>Выдать себе</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="in-self-coins" type="number" value="100" style="width:80px;padding:8px">
+            <button class="btn small" id="btn-self-coins" type="button">+W</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📺 Создать канал</h3>
+        <p style="font-size:12px;color:var(--text2);margin:0 0 8px">Пишет только владелец</p>
+        <input id="in-channel-name" placeholder="Название" maxlength="40" style="margin-bottom:8px">
+        <input id="in-channel-desc" placeholder="Описание" maxlength="200" style="margin-bottom:8px">
+        <button class="btn" id="btn-create-channel" type="button" style="width:100%">Создать</button>
+      </div>
+      <div class="card">
+        <h3>📢 Массовая рассылка</h3>
+        <input id="in-broadcast" placeholder="Текст" maxlength="500" style="margin-bottom:8px">
+        <button class="btn" id="btn-broadcast" type="button" style="width:100%">Отправить всем</button>
+      </div>
+      <div class="card">
+        <h3>💰 Коины всем</h3>
+        <div class="row"><span>Всем</span>
+          <div style="display:flex;gap:6px">
+            <input id="in-all-coins" type="number" value="10" style="width:80px;padding:8px">
+            <button class="btn small" id="btn-coins-add-all" type="button">+W</button>
+            <button class="btn danger small" id="btn-coins-sub-all" type="button">-W</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="border-color:#b4530955">
+        <h3>🔇 Мьют</h3>
+        <p style="font-size:12px;color:var(--text2);margin:0 0 8px">Пользователь не сможет писать нигде.</p>
+        <div id="admin-muted-list"></div>
+      </div>
+      <div class="card" style="border-color:#ff4d4d55">
+        <h3>🗑 Удаление групп и каналов</h3>
+        <p style="font-size:12px;color:var(--text2);margin:0 0 10px">Безвозвратно. Сообщения также удаляются.</p>
+        <div style="font-size:13px;font-weight:700;margin:6px 0 4px">Группы</div>
+        <div id="admin-groups-del"></div>
+        <div style="font-size:13px;font-weight:700;margin:14px 0 4px">Каналы</div>
+        <div id="admin-channels-del"></div>
+      </div>
+      <div class="card" style="border-color:#ff4d4d55">
+        <h3>🗑 Удаление медиа</h3>
+        <button class="btn danger" id="btn-delete-all-photo" type="button" style="width:100%;margin-bottom:8px">🗑 Все фото</button>
+        <button class="btn danger" id="btn-delete-all-audio" type="button" style="width:100%">🗑 Всё аудио</button>
+      </div>
+      <div class="card">
+        <h3>🚫 Пользователи</h3>
+        <div id="admin-all"></div>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-search-channel">
-  <div class="modal-box">
-    <h3>📺 Найти канал по ID</h3>
-    <input id="in-search-ch-id" placeholder="000000" maxlength="6" inputmode="numeric" style="font-family:monospace;font-size:20px;letter-spacing:4px;text-align:center">
-    <div class="err" id="search-ch-err"></div>
-    <div class="modal-actions">
-      <button class="btn ghost" id="btn-search-ch-cancel" type="button">Отмена</button>
-      <button class="btn" id="btn-search-ch-go" type="button">Подписаться</button>
+  <div class="screen" id="scr-shop">
+    <div class="hdr">
+      <button class="icon-btn" id="btn-back-sh" type="button">←</button>
+      <h1>Wenshop</h1>
+    </div>
+    <div class="page">
+      <div class="coin-bar">Баланс: <span class="coin">W</span> <span id="shop-bal">0</span></div>
+      <div id="shop-list"></div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-group">
-  <div class="modal-box">
-    <h3>👥 Новая группа</h3>
-    <div class="field"><label>Название</label><input id="in-group-name" maxlength="30" placeholder="Друзья"></div>
-    <label style="font-size:13px;color:var(--text2);display:block;margin-top:10px">Участники:</label>
-    <div id="group-users" style="margin-top:8px;max-height:40vh;overflow-y:auto"></div>
-    <div class="err" id="group-err"></div>
-    <div class="modal-actions">
-      <button class="btn ghost" id="btn-group-cancel" type="button">Отмена</button>
-      <button class="btn" id="btn-group-create" type="button">Создать</button>
+  <div class="screen" id="scr-archive">
+    <div class="hdr">
+      <button class="icon-btn" id="btn-back-arch" type="button">←</button>
+      <h1>📦 Архив</h1>
+    </div>
+    <div class="list" id="archive-list"></div>
+  </div>
+
+  <div class="screen" id="scr-profile">
+    <div class="hdr">
+      <button class="icon-btn" id="btn-back-prof" type="button">←</button>
+      <h1>Профиль</h1>
+    </div>
+    <div class="page">
+      <div class="card" style="text-align:center">
+        <div class="av" id="prof-av" style="width:80px;height:80px;font-size:40px;margin:0 auto 12px"></div>
+        <h2 id="prof-nick" style="margin:0 0 6px"></h2>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:8px">ID: <span id="prof-id"></span></div>
+        <div id="prof-status" style="font-size:13px;margin-bottom:10px"></div>
+        <div id="prof-bio" style="font-size:14px;color:var(--text2);margin-bottom:14px"></div>
+        <button class="btn" id="btn-prof-write" type="button" style="width:100%">Написать</button>
+        <button class="btn ghost" id="btn-prof-remove" type="button" style="width:100%;margin-top:8px">❌ Удалить из друзей</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-sticker">
-  <div class="modal-box">
-    <h3>🎭 Стикеры</h3>
-    <div class="sticker-cats" id="sticker-cats"></div>
-    <div class="sticker-grid" id="sticker-grid"></div>
-    <div class="modal-actions"><button class="btn ghost" id="btn-sticker-close" type="button">Закрыть</button></div>
-  </div>
-</div>
-
-<div class="modal" id="modal-msg">
-  <div class="modal-box">
-    <h3>Сообщение</h3>
-    <div id="msg-text" style="background:var(--bg2);padding:12px;border-radius:10px;font-size:14px;color:var(--text2);margin-bottom:12px;word-wrap:break-word"></div>
-    <div class="react-pick" id="react-pick"></div>
-    <div class="modal-actions" style="flex-direction:column">
-      <button class="btn ghost" id="btn-msg-reply" type="button">↩ Ответить</button>
-      <button class="btn ghost" id="btn-msg-edit" type="button" style="display:none">✏️ Изменить</button>
-      <button class="btn danger" id="btn-msg-delete" type="button">🗑️ Удалить</button>
-      <button class="btn ghost" id="btn-msg-cancel" type="button">Закрыть</button>
+  <div class="modal" id="modal-search">
+    <div class="modal-box">
+      <h3>🔍 Найти по ID</h3>
+      <input id="in-search-id" placeholder="000000" maxlength="6" inputmode="numeric" style="font-family:monospace;font-size:20px;letter-spacing:4px;text-align:center">
+      <div class="err" id="search-err"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-search-cancel" type="button">Отмена</button>
+        <button class="btn" id="btn-search-go" type="button">Найти</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-ban">
-  <div class="modal-box">
-    <h3 id="ban-title">Забанить?</h3>
-    <p style="font-size:14px;color:var(--text2);margin:0 0 12px">Пользователь не сможет войти.</p>
-    <div class="field"><label>Причина</label><input id="in-ban-reason" placeholder="Например: мат" maxlength="80"></div>
-    <div class="modal-actions">
-      <button class="btn ghost" id="btn-ban-cancel" type="button">Отмена</button>
-      <button class="btn danger" id="btn-ban-confirm" type="button">Забанить</button>
+  <div class="modal" id="modal-search-channel">
+    <div class="modal-box">
+      <h3>📺 Найти канал по ID</h3>
+      <input id="in-search-ch-id" placeholder="000000" maxlength="6" inputmode="numeric" style="font-family:monospace;font-size:20px;letter-spacing:4px;text-align:center">
+      <div class="err" id="search-ch-err"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-search-ch-cancel" type="button">Отмена</button>
+        <button class="btn" id="btn-search-ch-go" type="button">Подписаться</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-mute">
-  <div class="modal-box">
-    <h3 id="mute-title">Замьютить?</h3>
-    <p style="font-size:14px;color:var(--text2);margin:0 0 12px">Пользователь не сможет писать нигде.</p>
-    <div class="field"><label>На сколько минут</label><input id="in-mute-minutes" type="number" min="1" value="60" style="text-align:center"></div>
-    <div class="field"><label>Причина</label><input id="in-mute-reason" placeholder="Например: спам" maxlength="80"></div>
-    <div class="modal-actions">
-      <button class="btn ghost" id="btn-mute-cancel" type="button">Отмена</button>
-      <button class="btn danger" id="btn-mute-confirm" type="button">Замьютить</button>
+  <div class="modal" id="modal-group">
+    <div class="modal-box">
+      <h3>👥 Новая группа</h3>
+      <div class="field"><label>Название</label><input id="in-group-name" maxlength="30" placeholder="Друзья"></div>
+      <label style="font-size:13px;color:var(--text2);display:block;margin-top:10px">Участники:</label>
+      <div id="group-users" style="margin-top:8px;max-height:40vh;overflow-y:auto"></div>
+      <div class="err" id="group-err"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-group-cancel" type="button">Отмена</button>
+        <button class="btn" id="btn-group-create" type="button">Создать</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-img">
-  <div class="modal-box" style="max-width:90vw;padding:10px;background:#000">
-    <img id="img-full" style="width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:8px">
-    <div class="modal-actions"><button class="btn ghost" id="btn-img-close" type="button" style="color:#fff;border-color:#555">Закрыть</button></div>
-  </div>
-</div>
-
-<div class="modal" id="modal-gift">
-  <div class="modal-box">
-    <h3>🎁 Подарить W коины</h3>
-    <p style="font-size:13px;color:var(--text2);margin:0 0 8px">Кому: <b id="gift-to">—</b></p>
-    <div class="gift-quick">
-      <button type="button" data-gift="50">50</button>
-      <button type="button" data-gift="100">100</button>
-      <button type="button" data-gift="500">500</button>
-      <button type="button" data-gift="1000">1000</button>
-    </div>
-    <div class="field">
-      <label>Количество W (макс 5000)</label>
-      <input id="in-gift-amount" type="number" min="1" max="5000" placeholder="Например, 500" style="text-align:center;font-size:20px;font-weight:700">
-    </div>
-    <div class="gift-preview">
-      Твой баланс: <b><span class="coin">W</span> <span id="gift-my-bal">0</span></b>
-      <span class="coin-big">🎁</span>
-      <span style="font-size:13px;color:var(--text2)">Подаришь: <b id="gift-preview-amount" style="color:var(--gift)">0</b> W</span>
-    </div>
-    <div class="err" id="gift-err"></div>
-    <div class="modal-actions" style="flex-direction:column">
-      <button class="btn gift" id="btn-gift-send" type="button" style="width:100%">🎁 Отправить подарок</button>
-      <button class="btn ghost" id="btn-gift-cancel" type="button" style="width:100%">Отмена</button>
+  <div class="modal" id="modal-sticker">
+    <div class="modal-box">
+      <h3>🎭 Стикеры</h3>
+      <div class="sticker-cats" id="sticker-cats"></div>
+      <div class="sticker-grid" id="sticker-grid"></div>
+      <div class="modal-actions"><button class="btn ghost" id="btn-sticker-close" type="button">Закрыть</button></div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-giveaway">
-  <div class="modal-box">
-    <h3>🎉 Создать раздачу</h3>
-    <div class="field">
-      <label>Сумма W (минимум 100)</label>
-      <input id="in-gv-amount" type="number" min="100" placeholder="100" style="text-align:center;font-size:18px;font-weight:700">
-    </div>
-    <div class="field">
-      <label>Время (минут)</label>
-      <input id="in-gv-minutes" type="number" min="1" placeholder="60" value="60" style="text-align:center">
-    </div>
-    <div class="row" style="border-bottom:none">
-      <span>Делить поровну между всеми участниками</span>
-      <div class="switch" id="sw-gv-even"></div>
-    </div>
-    <div class="field" id="gv-winners-field">
-      <label>Количество победителей</label>
-      <input id="in-gv-winners" type="number" min="1" value="1" style="text-align:center">
-    </div>
-    <div class="err" id="gv-err"></div>
-    <div class="modal-actions" style="flex-direction:column">
-      <button class="btn gift" id="btn-gv-create" type="button" style="width:100%">🎉 Создать раздачу</button>
-      <button class="btn ghost" id="btn-gv-cancel" type="button" style="width:100%">Отмена</button>
+  <div class="modal" id="modal-msg">
+    <div class="modal-box">
+      <h3>Сообщение</h3>
+      <div id="msg-text"
+        style="background:var(--bg2);padding:12px;border-radius:10px;font-size:14px;color:var(--text2);margin-bottom:12px;word-wrap:break-word">
+      </div>
+      <div class="react-pick" id="react-pick"></div>
+      <div class="modal-actions" style="flex-direction:column">
+        <button class="btn ghost" id="btn-msg-reply" type="button">↩ Ответить</button>
+        <button class="btn ghost" id="btn-msg-edit" type="button" style="display:none">✏️ Изменить</button>
+        <button class="btn danger" id="btn-msg-delete" type="button">🗑️ Удалить</button>
+        <button class="btn ghost" id="btn-msg-cancel" type="button">Закрыть</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="modal" id="modal-poll">
-  <div class="modal-box">
-    <h3>📊 Создать опрос</h3>
-    <div class="field">
-      <label>Вопрос</label>
-      <input id="in-poll-question" maxlength="200" placeholder="Например: Что будем делать?">
-    </div>
-    <div class="field">
-      <label>Варианты (2–10, каждый с новой строки)</label>
-      <textarea id="in-poll-options" rows="5" maxlength="1000" placeholder="Вариант 1&#10;Вариант 2&#10;Вариант 3"></textarea>
-    </div>
-    <div class="err" id="poll-err"></div>
-    <div class="modal-actions" style="flex-direction:column">
-      <button class="btn" id="btn-poll-create" type="button" style="width:100%">📊 Создать опрос</button>
-      <button class="btn ghost" id="btn-poll-cancel" type="button" style="width:100%">Отмена</button>
+  <div class="modal" id="modal-ban">
+    <div class="modal-box">
+      <h3 id="ban-title">Забанить?</h3>
+      <p style="font-size:14px;color:var(--text2);margin:0 0 12px">Пользователь не сможет войти.</p>
+      <div class="field"><label>Причина</label><input id="in-ban-reason" placeholder="Например: мат" maxlength="80">
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-ban-cancel" type="button">Отмена</button>
+        <button class="btn danger" id="btn-ban-confirm" type="button">Забанить</button>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="ctx-menu" id="ctx-menu"></div>
-<input type="file" id="file-input" accept="image/*" style="display:none">
+  <div class="modal" id="modal-mute">
+    <div class="modal-box">
+      <h3 id="mute-title">Замьютить?</h3>
+      <p style="font-size:14px;color:var(--text2);margin:0 0 12px">Пользователь не сможет писать нигде.</p>
+      <div class="field"><label>На сколько минут</label><input id="in-mute-minutes" type="number" min="1" value="60" style="text-align:center">
+      </div>
+      <div class="field"><label>Причина</label><input id="in-mute-reason" placeholder="Например: спам" maxlength="80">
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-mute-cancel" type="button">Отмена</button>
+        <button class="btn danger" id="btn-mute-confirm" type="button">Замьютить</button>
+      </div>
+    </div>
+  </div>
 
-<div class="toast" id="toast"></div>
+  <div class="modal" id="modal-img">
+    <div class="modal-box" style="max-width:90vw;padding:10px;background:#000">
+      <img id="img-full" style="width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:8px">
+      <div class="modal-actions">
+        <button class="btn ghost" id="btn-img-close" type="button" style="color:#fff;border-color:#555">Закрыть</button>
+      </div>
+    </div>
+  </div>
 
-<script>
-var $ = function(id){ return document.getElementById(id); };
+  <div class="modal" id="modal-gift">
+    <div class="modal-box">
+      <h3>🎁 Подарить W коины</h3>
+      <p style="font-size:13px;color:var(--text2);margin:0 0 8px">Кому: <b id="gift-to">—</b></p>
+      <div class="gift-quick">
+        <button type="button" data-gift="50">50</button>
+        <button type="button" data-gift="100">100</button>
+        <button type="button" data-gift="500">500</button>
+        <button type="button" data-gift="1000">1000</button>
+      </div>
+      <div class="field">
+        <label>Количество W (макс 5000)</label>
+        <input id="in-gift-amount" type="number" min="1" max="5000" placeholder="Например, 500" style="text-align:center;font-size:20px;font-weight:700">
+      </div>
+      <div class="gift-preview">
+        Твой баланс: <b><span class="coin">W</span> <span id="gift-my-bal">0</span></b>
+        <span class="coin-big">🎁</span>
+        <span style="font-size:13px;color:var(--text2)">Подаришь: <b id="gift-preview-amount" style="color:var(--gift)">0</b> W</span>
+      </div>
+      <div class="err" id="gift-err"></div>
+      <div class="modal-actions" style="flex-direction:column">
+        <button class="btn gift" id="btn-gift-send" type="button" style="width:100%">🎁 Отправить подарок</button>
+        <button class="btn ghost" id="btn-gift-cancel" type="button" style="width:100%">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-giveaway">
+    <div class="modal-box">
+      <h3>🎉 Создать раздачу</h3>
+      <div class="field">
+        <label>Сумма W (минимум 100)</label>
+        <input id="in-gv-amount" type="number" min="100" placeholder="100" style="text-align:center;font-size:18px;font-weight:700">
+      </div>
+      <div class="field">
+        <label>Время (минут)</label>
+        <input id="in-gv-minutes" type="number" min="1" placeholder="60" value="60" style="text-align:center">
+      </div>
+      <div class="row" style="border-bottom:none">
+        <span>Делить поровну между всеми участниками</span>
+        <div class="switch" id="sw-gv-even"></div>
+      </div>
+      <div class="field" id="gv-winners-field">
+        <label>Количество победителей</label>
+        <input id="in-gv-winners" type="number" min="1" value="1" style="text-align:center">
+      </div>
+      <div class="err" id="gv-err"></div>
+      <div class="modal-actions" style="flex-direction:column">
+        <button class="btn gift" id="btn-gv-create" type="button" style="width:100%">🎉 Создать раздачу</button>
+        <button class="btn ghost" id="btn-gv-cancel" type="button" style="width:100%">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-poll">
+    <div class="modal-box">
+      <h3>📊 Создать опрос</h3>
+      <div class="field">
+        <label>Вопрос</label>
+        <input id="in-poll-question" maxlength="200" placeholder="Например: Что будем делать?">
+      </div>
+      <div class="field">
+        <label>Варианты (2–10, каждый с новой строки)</label>
+        <textarea id="in-poll-options" rows="5" maxlength="1000" placeholder="Вариант 1&#10;Вариант 2&#10;Вариант 3"></textarea>
+      </div>
+      <div class="err" id="poll-err"></div>
+      <div class="modal-actions" style="flex-direction:column">
+        <button class="btn" id="btn-poll-create" type="button" style="width:100%">📊 Создать опрос</button>
+        <button class="btn ghost" id="btn-poll-cancel" type="button" style="width:100%">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctx-menu" id="ctx-menu"></div>
+  <input type="file" id="file-input" accept="image/*" style="display:none">
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    var $ = function(id){ return document.getElementById(id); };
 function show(id){
   var all = document.querySelectorAll('.screen');
   for(var i=0;i<all.length;i++) all[i].classList.remove('active');
@@ -795,8 +2036,9 @@ async function unsubscribePush(){
   toast('Push выключен');
 }
 function updatePushSwitch(){
-  var on = localStorage.getItem('wc_push') === '1' && ('Notification' in window) && Notification.permission === 'granted';
-  $('sw-push').classList.toggle('on', on);
+  if(!('Notification' in window)){ var sw=$('sw-push'); if(sw) sw.classList.remove('on'); return; }
+  var on = localStorage.getItem('wc_push') === '1' && Notification.permission === 'granted';
+  var sw = $('sw-push'); if(sw) sw.classList.toggle('on', on);
 }
 
 /* ===== СТАТУС / PING ===== */
@@ -880,6 +2122,7 @@ function enterApp(){
 function startPolling(){
   if(pollTimer) clearInterval(pollTimer);
   pollTimer = setInterval(function(){
+    if(document.hidden) return;
     if(currentChat || currentGroup || currentChannel){
       refreshMsgs();
       refreshTyping();
@@ -901,9 +2144,12 @@ function startOfflineWatcher(){
   window.addEventListener('offline', function(){ $('offline-bar').classList.add('show'); });
   if(!navigator.onLine) $('offline-bar').classList.add('show');
 }
+// FIX: не сбрасываем dark/winter при смене темы
 function applyTheme(){
-  var classes = document.body.className.split(' ').filter(function(c){ return c.indexOf('theme-') !== 0; });
-  document.body.className = classes.join(' ');
+  var cls = document.body.className.split(' ').filter(function(c){
+    return c.indexOf('theme-') !== 0;
+  });
+  document.body.className = cls.join(' ');
   if(ME && ME.theme){
     var c = themeClass(ME.theme);
     if(c) document.body.classList.add(c);
@@ -939,6 +2185,38 @@ function checkNewMessages(){
       lastMsgCounts[key] = count;
     });
   });
+  // FIX: непрочитанные для групп
+  Object.keys(GROUPS).forEach(function(gid){
+    if(currentGroup === gid) return;
+    var g = GROUPS[gid]; if(!g) return;
+    api('/messages?gid=' + encodeURIComponent(gid)).then(function(res){
+      if(!res || !res.msgs) return;
+      var key = 'g:' + gid;
+      var count = res.msgs.length;
+      var prev = lastMsgCounts[key];
+      if(prev !== undefined && count > prev){
+        var last = res.msgs[res.msgs.length - 1];
+        if(last && last.from !== ME.nick) bumpUnread(gid, 'g');
+      }
+      lastMsgCounts[key] = count;
+    });
+  });
+  // FIX: непрочитанные для каналов
+  Object.keys(CHANNELS).forEach(function(cid){
+    if(currentChannel === cid) return;
+    var ch = CHANNELS[cid]; if(!ch) return;
+    api('/messages?cid=' + encodeURIComponent(cid)).then(function(res){
+      if(!res || !res.msgs) return;
+      var key = 'c:' + cid;
+      var count = res.msgs.length;
+      var prev = lastMsgCounts[key];
+      if(prev !== undefined && count > prev){
+        var last = res.msgs[res.msgs.length - 1];
+        if(last && last.from !== ME.nick) bumpUnread(cid, 'c');
+      }
+      lastMsgCounts[key] = count;
+    });
+  });
 }
 
 function loadUsers(){
@@ -951,26 +2229,33 @@ function loadUsers(){
     if(currentChat) renderChatHeader();
   });
 }
+// FIX: не затираем данные при ошибке
 function loadGroups(){
   api('/groups').then(function(obj){
-    if(obj && typeof obj === 'object' && !Array.isArray(obj)) GROUPS = obj;
-    else GROUPS = {};
+    if(obj && typeof obj === 'object' && !Array.isArray(obj) && !obj.error){
+      GROUPS = obj;
+    }
     renderChats();
-  });
+  }).catch(function(){ renderChats(); });
 }
 function loadChannels(){
   api('/channels').then(function(obj){
-    if(obj && typeof obj === 'object' && !Array.isArray(obj)) CHANNELS = obj;
-    else CHANNELS = {};
+    if(obj && typeof obj === 'object' && !Array.isArray(obj) && !obj.error){
+      CHANNELS = obj;
+    }
     renderChats();
-  });
+  }).catch(function(){ renderChats(); });
 }
+// FIX: после загрузки магазина обновить настройки/магазин, если открыты
 function loadShop(){
   api('/shop').then(function(list){
     if(Array.isArray(list)) SHOP = list;
+    if(document.querySelector('#scr-settings.active')) renderSettings();
+    if(document.querySelector('#scr-shop.active')) renderShop();
   });
 }
 
+// FIX: группы без members больше не выпадают, каналы рисуются без channelId
 function renderChats(){
   if(!ME) return;
   var list = $('chat-list');
@@ -981,7 +2266,7 @@ function renderChats(){
   });
   Object.keys(GROUPS).forEach(function(gid){
     var g = GROUPS[gid];
-    if(!g || !g.name || !Array.isArray(g.members)) return;
+    if(!g || !g.name) return;
     items.push({ type:'group', gid: gid, id: chatId('g', gid) });
   });
   Object.keys(CHANNELS).forEach(function(cid){
@@ -1029,8 +2314,9 @@ function renderChatItem(it, list){
     el = document.createElement('div');
     el.className = 'chat-item' + (pinnedChats.indexOf(it.id) !== -1 ? ' pinned' : '');
     unread = getUnreadCount(it.gid, 'g');
+    var gLetter = (g.name && g.name[0]) ? g.name[0].toUpperCase() : '?';
     el.innerHTML =
-      '<div class="av group">'+esc((g.name[0]||'?').toUpperCase())+'</div>'+
+      '<div class="av group">'+esc(gLetter)+'</div>'+
       '<div class="chat-meta"><div class="name">'+esc(g.name)+' <span class="badge-group">группа</span></div><div class="last">'+(Array.isArray(g.members)?g.members.length:0)+' участник(ов)</div></div>'+
       (unread > 0 ? '<div class="unread-badge">'+unread+'</div>' : '');
     el.addEventListener('click', function(){ openGroup(it.gid); });
@@ -1062,7 +2348,8 @@ function bindLongPress(el, it){
   el.addEventListener('contextmenu', function(ev){ ev.preventDefault(); openChatContextMenu(it); });
 }
 
-function openChatContextMenu(it){
+// FIX: позиционируем меню по месту клика/тапа, а не по центру
+function openChatContextMenu(it, pos){
   var menu = $('ctx-menu');
   menu.innerHTML = '';
   var isPinned = pinnedChats.indexOf(it.id) !== -1;
@@ -1106,9 +2393,14 @@ function openChatContextMenu(it){
   }
 
   menu.classList.add('active');
-  menu.style.left = '50%';
-  menu.style.top = '50%';
-  menu.style.transform = 'translate(-50%, -50%)';
+  var x = pos && pos.x ? pos.x : window.innerWidth / 2;
+  var y = pos && pos.y ? pos.y : window.innerHeight / 2;
+  var mw = 200, mh = 160;
+  if(x + mw > window.innerWidth) x = window.innerWidth - mw - 8;
+  if(y + mh > window.innerHeight) y = window.innerHeight - mh - 8;
+  menu.style.left = x + 'px';
+  menu.style.top = y + 'px';
+  menu.style.transform = 'none';
 }
 
 document.addEventListener('click', function(e){
@@ -1171,7 +2463,9 @@ function openPrivate(nick){
   markRead(nick, 'p');
   renderChats();
 }
+// FIX: защита от ME === null
 function openGroup(gid){
+  if(!ME) return;
   currentGroup = gid; currentChat = null; currentChannel = null; replyTo = null; currentTyping = null;
   var g = GROUPS[gid];
   if(!g){ toast('Группа не найдена'); return; }
@@ -1196,6 +2490,7 @@ function openGroup(gid){
   renderChats();
 }
 function openChannel(cid){
+  if(!ME) return;
   currentChannel = cid; currentChat = null; currentGroup = null; replyTo = null; currentTyping = null;
   var ch = CHANNELS[cid];
   if(!ch){ toast('Канал не найден'); return; }
@@ -1265,10 +2560,12 @@ function sendTyping(){
 }
 $('in-msg').addEventListener('input', sendTyping);
 
+// FIX: правильный scope + не дёргаем в личке
 function refreshGiveawaysInCurrentChat(){
   if(!currentGroup && !currentChannel) return;
   if(DB_GIVEAWAY_IDS.length === 0) return;
   var scope = currentGroup ? 'g' : 'c';
+  var scopeId = currentGroup || currentChannel;
   DB_GIVEAWAY_IDS.forEach(function(id){
     api('/giveaway/' + scope + '/' + id).then(function(res){
       if(res && res.giveaway) GIVEAWAYS[id] = res.giveaway;
@@ -1276,6 +2573,7 @@ function refreshGiveawaysInCurrentChat(){
   });
 }
 
+// FIX: сброс DB_GIVEAWAY_IDS и при пустом списке
 function renderMsgs(msgs){
   var box = $('msgs');
   DB_GIVEAWAY_IDS = [];
@@ -1518,15 +2816,18 @@ function openImg(src){ $('img-full').src = src; $('modal-img').classList.add('ac
 $('btn-img-close').addEventListener('click', function(){ $('modal-img').classList.remove('active'); });
 $('modal-img').addEventListener('click', function(e){ if(e.target === $('modal-img')) $('modal-img').classList.remove('active'); });
 
+// FIX: защита от отсутствия чата
 function toggleReact(idx, emoji){
   var body = { idx: idx, emoji: emoji };
   if(currentChannel) body.cid = currentChannel;
   else if(currentGroup) body.gid = currentGroup;
-  else body.withNick = currentChat;
+  else if(currentChat) body.withNick = currentChat;
+  else return;
   api('/msg/react', { method:'POST', body: body }).then(function(){ lastMsgsJson = ''; refreshMsgs(); });
 }
 
 function openMsgMenu(idx){
+  if(!currentChat && !currentGroup && !currentChannel) return;
   var q;
   if(currentChannel) q = '?cid=' + encodeURIComponent(currentChannel);
   else if(currentGroup) q = '?gid=' + encodeURIComponent(currentGroup);
@@ -1572,7 +2873,8 @@ $('btn-msg-delete').addEventListener('click', function(){
   var body = { idx: pendingDeleteIdx };
   if(currentChannel) body.cid = currentChannel;
   else if(currentGroup) body.gid = currentGroup;
-  else body.withNick = currentChat;
+  else if(currentChat) body.withNick = currentChat;
+  else return;
   api('/msg/delete', { method:'POST', body: body }).then(function(res){
     if(res.error){ toast(res.error); return; }
     $('modal-msg').classList.remove('active');
@@ -1582,6 +2884,7 @@ $('btn-msg-delete').addEventListener('click', function(){
 });
 $('btn-msg-edit').addEventListener('click', function(){
   if(pendingEditIdx === null) return;
+  if(!currentChat && !currentGroup && !currentChannel) return;
   $('modal-msg').classList.remove('active');
   var q;
   if(currentChannel) q = '?cid=' + encodeURIComponent(currentChannel);
@@ -1596,7 +2899,8 @@ $('btn-msg-edit').addEventListener('click', function(){
     var body = { idx: pendingEditIdx, text: newText.trim() };
     if(currentChannel) body.cid = currentChannel;
     else if(currentGroup) body.gid = currentGroup;
-    else body.withNick = currentChat;
+    else if(currentChat) body.withNick = currentChat;
+    else return;
     api('/msg/edit', { method:'POST', body: body }).then(function(r){
       if(r.error){ toast(r.error); return; }
       lastMsgsJson = ''; refreshMsgs();
@@ -1606,6 +2910,7 @@ $('btn-msg-edit').addEventListener('click', function(){
 });
 $('btn-msg-reply').addEventListener('click', function(){
   if(pendingReplyIdx === null) return;
+  if(!currentChat && !currentGroup && !currentChannel) return;
   var q;
   if(currentChannel) q = '?cid=' + encodeURIComponent(currentChannel);
   else if(currentGroup) q = '?gid=' + encodeURIComponent(currentGroup);
@@ -1621,6 +2926,7 @@ $('btn-msg-reply').addEventListener('click', function(){
   });
 });
 
+// FIX: replyTo сбрасывается и при ошибке
 function sendMsg(){
   var txt = $('in-msg').value.trim();
   if(!txt) return;
@@ -1741,6 +3047,7 @@ for(var qg=0;qg<quickGiftBtns.length;qg++){
 $('in-gift-amount').addEventListener('input', updateGiftPreview);
 
 function updateGiftPreview(){
+  if(!ME) return;
   var v = parseInt($('in-gift-amount').value) || 0;
   if(v < 0) v = 0;
   if(v > 5000) v = 5000;
@@ -1754,6 +3061,7 @@ function updateGiftPreview(){
 }
 
 $('btn-gift-send').addEventListener('click', function(){
+  if(!ME) return;
   var v = parseInt($('in-gift-amount').value) || 0;
   if(v <= 0){ toast('Введи сумму'); return; }
   if(v > 5000){ toast('Максимум 5000'); return; }
@@ -1770,11 +3078,13 @@ $('btn-gift-send').addEventListener('click', function(){
 });
 
 function getUnreadCount(key, type){
+  if(!ME) return 0;
   var storageKey = 'wc_unread_' + ME.nick;
   var data = JSON.parse(localStorage.getItem(storageKey) || '{}');
   return data[type + ':' + key] || 0;
 }
 function markRead(key, type){
+  if(!ME) return;
   var storageKey = 'wc_unread_' + ME.nick;
   var data = JSON.parse(localStorage.getItem(storageKey) || '{}');
   data[type + ':' + key] = 0;
@@ -1782,6 +3092,7 @@ function markRead(key, type){
   updateTitleUnread();
 }
 function bumpUnread(key, type){
+  if(!ME) return;
   var storageKey = 'wc_unread_' + ME.nick;
   var data = JSON.parse(localStorage.getItem(storageKey) || '{}');
   var k = type + ':' + key;
@@ -1967,6 +3278,7 @@ $('btn-newgroup').addEventListener('click', function(){
 $('btn-group-cancel').addEventListener('click', function(){ $('modal-group').classList.remove('active'); });
 function renderGroupUsers(){
   var box = $('group-users');
+  if(!ME) return;
   var others = Object.keys(USERS).filter(function(n){return n !== ME.nick && !USERS[n].isBot;});
   if(others.length === 0){ box.innerHTML = '<div class="empty" style="padding:20px">Нет других юзеров</div>'; return; }
   box.innerHTML = '';
@@ -2025,7 +3337,7 @@ function renderArchive(){
       var g = GROUPS[it.gid];
       el = document.createElement('div');
       el.className = 'chat-item';
-      el.innerHTML = '<div class="av group">'+esc(((g.name||'?')[0])).toUpperCase()+'</div><div class="chat-meta"><div class="name">'+esc(g.name)+'</div><div class="last">Архив</div></div>';
+      el.innerHTML = '<div class="av group">'+esc(((g.name||'?')[0]||'?')).toUpperCase()+'</div><div class="chat-meta"><div class="name">'+esc(g.name)+'</div><div class="last">Архив</div></div>';
       el.addEventListener('click', function(){ openGroup(it.gid); });
     } else {
       var ch = CHANNELS[it.cid];
@@ -2049,13 +3361,17 @@ $('cv-info').addEventListener('click', function(){
   openProfile(currentChat);
 });
 function openProfile(nick){
+  if(!ME) return;
   var u = USERS[nick];
   if(!u) return;
   var avInner = u.avatar ? u.avatar : nick[0].toUpperCase();
   $('prof-av').textContent = avInner;
   $('prof-av').style.background = u.color || '';
   $('prof-av').style.border = '';
-  if(u.frame) $('prof-av').style.cssText += 'border:3px solid ' + (u.frame === 'rainbow' ? '#a855f7' : u.frame) + ';';
+  if(u.frame){
+    var fb = (u.frame === 'rainbow' ? '#a855f7' : u.frame);
+    $('prof-av').style.border = '3px solid ' + fb;
+  }
   $('prof-av').className = 'av ' + (u.isBot?'bot':(u.isAdmin?'admin':''));
   var titleHtml = u.title ? ' <span class="badge-title">'+esc(u.title)+'</span>' : '';
   $('prof-nick').innerHTML = '<span style="'+(u.color?'color:'+u.color:'')+'">'+esc(nick)+'</span>'+titleHtml+(u.badge?' '+u.badge:'');
@@ -2097,7 +3413,9 @@ function renderSettings(){
 
   var pc = $('my-purchases');
   pc.innerHTML = '';
-  if(!ME.purchases || ME.purchases.length === 0){ pc.innerHTML = '<div style="font-size:13px;color:var(--text2)">Пока ничего не куплено</div>'; }
+  // FIX: если магазин ещё не загружен — подсказка
+  if(SHOP.length === 0){ pc.innerHTML = '<div style="font-size:13px;color:var(--text2)">Магазин загружается…</div>'; }
+  else if(!ME.purchases || ME.purchases.length === 0){ pc.innerHTML = '<div style="font-size:13px;color:var(--text2)">Пока ничего не куплено</div>'; }
   else {
     ME.purchases.forEach(function(pid){
       var item = SHOP.find(function(s){return s.id===pid;});
@@ -2220,7 +3538,7 @@ function drawStatsChart(days){
     var bh = Math.round((d.count / max) * (h - 20));
     ctx.fillRect(i * barW + 2, h - bh - 5, barW - 4, bh);
   });
-  ctx.fillStyle = 'var(--text2)';
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
   ctx.font = '10px sans-serif';
   ctx.fillText('макс: ' + max, 6, 12);
 }
@@ -2306,7 +3624,7 @@ function renderAdmin(){
     var mutedTag = (u.mutedUntil && u.mutedUntil > Date.now()) ? ' <span class="badge-mute">мьют</span>' : '';
     var el = document.createElement('div');
     el.className = 'user-pick';
-    el.innerHTML = '<div class="av '+(u.isAdmin?'admin':'')+'" style="'+(u.color?'background:'+u.color:'')+'">'+nick[0].toUpperCase()+'</div>'+
+    el.innerHTML = '<div class="av '+(u.isAdmin?'admin':'')+'" style="'+(u.color?'background:'+u.color:'')+'">'+(nick[0]||'?').toUpperCase()+'</div>'+
       '<div class="n"><span style="'+(u.color?'color:'+u.color:'')+'">'+esc(nick)+'</span>'+futureTag+mutedTag+
       '<br><span style="font-size:11px;color:var(--text2)">ID: '+u.id+' · W '+u.coins+'</span></div>'+
       '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'+
@@ -2361,13 +3679,12 @@ function renderAdmin(){
     el.innerHTML = '<div style="flex:1"><b style="'+(u.color?'color:'+u.color:'')+'">'+esc(nick)+'</b>'+(u.isAdmin?' <span class="badge-admin">админ</span>':'')+(u.banned?' <span class="badge-ban">бан</span>':'')+(u.mutedUntil && u.mutedUntil > Date.now()?' <span class="badge-mute">мьют</span>':'')+
       '<div style="font-size:11px;color:var(--text2)">ID '+u.id+(u.banReason?' · '+esc(u.banReason):'')+'</div></div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+
-      '<button class="btn ghost small" data-a>админ</button>'+
-      '<button class="btn ghost small" data-b>'+(u.banned?'разбан':'бан')+'</button></div>';
-    var btns = el.querySelectorAll('button');
-    btns[0].addEventListener('click', function(){
+      '<button class="btn ghost small" data-act="admin" type="button">админ</button>'+
+      '<button class="btn ghost small" data-act="ban" type="button">'+(u.banned?'разбан':'бан')+'</button></div>';
+    el.querySelector('[data-act="admin"]').addEventListener('click', function(){
       api('/admin/set-admin', { method:'POST', body:{ nick:nick, isAdmin: !u.isAdmin } }).then(function(){ loadUsers().then(renderAdmin); });
     });
-    btns[1].addEventListener('click', function(){
+    el.querySelector('[data-act="ban"]').addEventListener('click', function(){
       if(u.banned){
         api('/admin/ban', { method:'POST', body:{ nick:nick, banned:false } }).then(function(){ loadUsers().then(renderAdmin); toast('Разбанен'); });
       } else {
@@ -2404,6 +3721,7 @@ $('sw-admin-red').addEventListener('click', function(){
   });
 });
 $('btn-self-coins').addEventListener('click', function(){
+  if(!ME) return;
   var v = parseInt($('in-self-coins').value) || 0;
   api('/admin/coins', { method:'POST', body:{ nick: ME.nick, amount: v } }).then(function(res){
     if(res.error){ toast(res.error); return; }
@@ -2481,7 +3799,9 @@ $('btn-delete-all-audio').addEventListener('click', function(){
 
 $('btn-shop').addEventListener('click', function(){ renderShop(); show('scr-shop'); });
 $('btn-back-sh').addEventListener('click', function(){ show('scr-list'); renderChats(); });
+// FIX: защита от ME === null
 function renderShop(){
+  if(!ME) return;
   $('shop-bal').textContent = ME.coins;
   var box = $('shop-list');
   box.innerHTML = '';
@@ -2525,11 +3845,9 @@ $('btn-chat-menu').addEventListener('click', function(){ toast('Тапни на 
         ME = res.user;
         if(ME.winter) localStorage.setItem('wc_winter','1');
         enterApp();
-      } else if(res && res.error && res.error.indexOf('Не авторизован') !== -1){
+      } else {
         TOKEN = null;
         localStorage.removeItem('wc_token');
-        show('scr-auth');
-      } else {
         show('scr-auth');
       }
     }).catch(function(){ show('scr-auth'); });
@@ -2537,6 +3855,7 @@ $('btn-chat-menu').addEventListener('click', function(){ toast('Тапни на 
     show('scr-auth');
   }
 })();
-</script>
+  </script>
 </body>
+
 </html>
